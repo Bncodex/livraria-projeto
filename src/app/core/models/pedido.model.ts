@@ -1,8 +1,20 @@
 import { ItemCarrinho } from './item-carrinho.model';
 
+export interface EnderecoEntrega {
+  cep: string;
+  endereco: string;
+  numero: string;
+  complemento?: string;
+  bairro: string;
+  cidade: string;
+  uf: string;
+}
+
 export interface Pedido {
-  id: number;
+  id: string | number;
   criadoEm: string;
   itens: ItemCarrinho[];
   total: number;
+  status?: string;
+  enderecoEntrega?: EnderecoEntrega;
 }

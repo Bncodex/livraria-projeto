@@ -1,47 +1,122 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { Observable, catchError, map, of, tap } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { ApiResponseEnvelope } from '../models/api-response.model';
 import { StorageService } from './storage.service';
 
-export interface Usuario { nome: string; email: string; }
-interface Sessao extends Usuario { token: string; }
+export interface Usuario {
+  id?: string;
+  nome: string;
+  email: string;
+  perfil?: string;
+}
+
+interface Sessao extends Usuario {
+  token: string;
+}
+
+interface AuthResponseData {
+  usuario: Usuario;
+  token: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  private readonly http = inject(HttpClient);
   private readonly storage = inject(StorageService);
+  private readonly apiUrl = `${environment.apiUrl}/auth`;
   private readonly chave = 'universo-literario.sessao';
+
   private readonly sessao = signal<Sessao | null>(this.storage.get<Sessao>(this.chave));
   readonly usuario = computed(() => this.sessao());
   readonly estaLogado = computed(() => this.tokenValido(this.sessao()?.token));
 
   constructor() {
-    if (!this.estaLogado()) this.logout();
+    if (this.sessao() && !this.estaLogado()) {
+      this.limparSessaoLocal();
+    }
   }
 
-  login(email: string, senha: string): string | null {
-    const contas = [
-      { nome: 'Leitor(a) do Universo', email: 'leitor@universoliterario.com', senha: 'senha123' },
-      { nome: 'Ana Leitora', email: 'ana@universoliterario.com', senha: 'senha123' },
-    ];
-    const conta = contas.find((item) => item.email === email.trim().toLowerCase() && item.senha === senha);
-    if (!conta) return 'E-mail ou senha inválidos. Use uma das contas demonstrativas abaixo.';
-    const sessao: Sessao = { nome: conta.nome, email: conta.email, token: this.criarToken(conta.nome, conta.email) };
+  login(email: string, senha: string): Observable<Usuario> {
+    return this.http
+      .post<ApiResponseEnvelope<AuthResponseData>>(`${this.apiUrl}/login`, {
+        email: email.trim().toLowerCase(),
+        senha,
+      })
+      .pipe(
+        map((res) => res.data),
+        tap((data) => this.salvarSessao(data)),
+        map((data) => data.usuario),
+      );
+  }
+
+  register(nome: string, email: string, senha: string): Observable<Usuario> {
+    return this.http
+      .post<ApiResponseEnvelope<AuthResponseData>>(`${this.apiUrl}/register`, {
+        nome: nome.trim(),
+        email: email.trim().toLowerCase(),
+        senha,
+      })
+      .pipe(
+        map((res) => res.data),
+        tap((data) => this.salvarSessao(data)),
+        map((data) => data.usuario),
+      );
+  }
+
+  verificarSessao(): Observable<Usuario | null> {
+    return this.http
+      .get<ApiResponseEnvelope<Usuario>>(`${this.apiUrl}/me`)
+      .pipe(
+        map((res) => res.data),
+        tap((usuario) => {
+          const atual = this.sessao();
+          if (atual) {
+            const atualizada: Sessao = { ...atual, ...usuario };
+            this.sessao.set(atualizada);
+            this.storage.set(this.chave, atualizada);
+          }
+        }),
+        catchError(() => {
+          this.limparSessaoLocal();
+          return of(null);
+        }),
+      );
+  }
+
+  logout(): void {
+    this.limparSessaoLocal();
+    this.http
+      .post(`${this.apiUrl}/logout`, {})
+      .pipe(catchError(() => of(null)))
+      .subscribe();
+  }
+
+  private salvarSessao(data: AuthResponseData): void {
+    const sessao: Sessao = {
+      ...data.usuario,
+      token: data.token,
+    };
     this.sessao.set(sessao);
     this.storage.set(this.chave, sessao);
-    return null;
   }
 
-  logout(): void { this.sessao.set(null); this.storage.remove(this.chave); }
-
-  private criarToken(nome: string, email: string): string {
-    const codificar = (valor: object) => btoa(unescape(encodeURIComponent(JSON.stringify(valor)))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
-    return `${codificar({ alg: 'HS256', typ: 'JWT' })}.${codificar({ sub: email, nome, exp: Math.floor(Date.now() / 1000) + 60 * 60 * 8 })}.assinatura-demonstrativa`;
+  private limparSessaoLocal(): void {
+    this.sessao.set(null);
+    this.storage.remove(this.chave);
   }
 
   private tokenValido(token?: string): boolean {
     if (!token) return false;
     try {
       const payload = token.split('.')[1];
-      const json = decodeURIComponent(escape(atob(payload.replaceAll('-', '+').replaceAll('_', '/'))));
+      const json = decodeURIComponent(
+        escape(atob(payload.replaceAll('-', '+').replaceAll('_', '/'))),
+      );
       return JSON.parse(json).exp > Math.floor(Date.now() / 1000);
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   }
 }

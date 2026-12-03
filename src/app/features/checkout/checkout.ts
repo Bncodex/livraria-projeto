@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { catchError, finalize, of } from 'rxjs';
+import { catchError, finalize, firstValueFrom, of } from 'rxjs';
 import { ViaCepService } from '../../core/services/viacep.service';
 import { ContaConectada } from '../../core/components/conta-conectada/conta-conectada';
 import { StatusEmail } from '../../core/components/status-email/status-email';
@@ -99,8 +99,17 @@ export class Checkout {
   async confirmarCompra(): Promise<void> {
     const valoresForm = this.formulario.getRawValue();
 
-    // Obtém o pedido da sacola ou cria um pedido simulado caso o carrinho esteja vazio
-    let pedido: Pedido | null = this.pedidos.confirmar();
+    // Obtém o pedido da sacola (enviando ao back-end quando autenticado) ou cria um pedido simulado caso o carrinho esteja vazio
+    const enderecoEntrega = {
+      cep: valoresForm.cep.replace(/\D/g, ''),
+      endereco: valoresForm.endereco || 'Não informado',
+      numero: valoresForm.numero || 'S/N',
+      complemento: valoresForm.complemento || '',
+      bairro: valoresForm.bairro || 'Não informado',
+      cidade: valoresForm.cidade || 'Não informado',
+      uf: (valoresForm.uf || 'SP').toUpperCase().slice(0, 2),
+    };
+    let pedido: Pedido | null = await firstValueFrom(this.pedidos.confirmar(enderecoEntrega));
     if (!pedido) {
       pedido = {
         id: Date.now(),

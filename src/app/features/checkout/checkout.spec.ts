@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { provideHttpClient } from '@angular/common/http';
+import { of } from 'rxjs';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { Checkout } from './checkout';
 import { PedidosService } from '../../core/services/pedidos.service';
@@ -87,7 +88,7 @@ describe('Checkout', () => {
   });
 
   it('deve confirmar a compra e disparar o e-mail de notificação com sucesso', async () => {
-    pedidosServiceMock.confirmar.mockReturnValue(pedidoMock);
+    pedidosServiceMock.confirmar.mockReturnValue(of(pedidoMock));
 
     component.formulario.setValue({
       nome: 'Bernardo Silva',
@@ -128,7 +129,7 @@ describe('Checkout', () => {
   });
 
   it('deve permitir simular compra mesmo se o carrinho estiver vazio', async () => {
-    pedidosServiceMock.confirmar.mockReturnValue(null);
+    pedidosServiceMock.confirmar.mockReturnValue(of(null));
 
     await component.confirmarCompra();
 
@@ -137,7 +138,7 @@ describe('Checkout', () => {
   });
 
   it('deve tratar erro caso o envio do e-mail falhe', async () => {
-    pedidosServiceMock.confirmar.mockReturnValue(pedidoMock);
+    pedidosServiceMock.confirmar.mockReturnValue(of(pedidoMock));
     emailServiceMock.enviarNotificacaoCompra.mockResolvedValue({
       sucesso: false,
       status: 400,

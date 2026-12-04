@@ -19,7 +19,7 @@ export class FavoritosDrawer {
     this.favoritos.fechar();
   }
 
-  remover(livroId: number): void {
+  remover(livroId: string | number): void {
     this.favoritos.remover(livroId);
   }
 

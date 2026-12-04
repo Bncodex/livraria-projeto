@@ -1,9 +1,12 @@
 export interface Livro {
-  id: number;
+  id: string | number;
+  _id?: string;
   titulo: string;
   autor: string;
   preco: number;
   imagem: string;
   sinopse: string;
   genero: string;
+  estoque?: number;
+  ativo?: boolean;
 }

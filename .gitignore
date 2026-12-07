@@ -46,3 +46,7 @@ Thumbs.db
 # chaves sensiveis
 
 *.env
+
+#antigravity skills
+
+.antigravity-skills

@@ -5,11 +5,13 @@ import { environment } from '../../../environments/environment';
 import { ApiResponseEnvelope } from '../models/api-response.model';
 import { StorageService } from './storage.service';
 
+export type PerfilUsuario = 'leitor' | 'admin';
+
 export interface Usuario {
   id?: string;
   nome: string;
   email: string;
-  perfil?: string;
+  perfil?: PerfilUsuario;
 }
 
 interface Sessao extends Usuario {
@@ -31,6 +33,7 @@ export class AuthService {
   private readonly sessao = signal<Sessao | null>(this.storage.get<Sessao>(this.chave));
   readonly usuario = computed(() => this.sessao());
   readonly estaLogado = computed(() => this.tokenValido(this.sessao()?.token));
+  readonly ehAdmin = computed(() => this.estaLogado() && this.sessao()?.perfil === 'admin');
 
   constructor() {
     if (this.sessao() && !this.estaLogado()) {
@@ -85,6 +88,19 @@ export class AuthService {
       );
   }
 
+  alterarSenha(senhaAtual: string, novaSenha: string): Observable<Usuario> {
+    return this.http
+      .patch<ApiResponseEnvelope<AuthResponseData>>(`${this.apiUrl}/alterar-senha`, {
+        senhaAtual,
+        novaSenha,
+      })
+      .pipe(
+        map((res) => res.data),
+        tap((data) => this.salvarSessao(data)),
+        map((data) => data.usuario),
+      );
+  }
+
   logout(): void {
     this.limparSessaoLocal();
     this.http
@@ -111,10 +127,11 @@ export class AuthService {
     if (!token) return false;
     try {
       const payload = token.split('.')[1];
-      const json = decodeURIComponent(
-        escape(atob(payload.replaceAll('-', '+').replaceAll('_', '/'))),
-      );
-      return JSON.parse(json).exp > Math.floor(Date.now() / 1000);
+      if (!payload) return false;
+      const base64 = payload.replaceAll('-', '+').replaceAll('_', '/');
+      const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+      const decoded = JSON.parse(new TextDecoder().decode(bytes)) as { exp?: number };
+      return typeof decoded.exp === 'number' && decoded.exp > Math.floor(Date.now() / 1000);
     } catch {
       return false;
     }

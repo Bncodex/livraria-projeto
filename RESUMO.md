@@ -1,25 +1,42 @@
 # Universo Literário
 
-Aplicação Angular de uma livraria com catálogo, sacola persistente, checkout, autenticação demonstrativa e tratamento de rotas inexistentes.
+Aplicação full-stack de livraria desenvolvida com **Angular** (front-end) e **NestJS + MongoDB Atlas** (back-end).
 
-## Funcionalidades
+## Arquitetura
 
-- **Sacola:** livros podem ser adicionados e removidos na página `/comprar`. Os itens, a quantidade e o total ficam salvos no `localStorage`, portanto permanecem após atualizar ou reabrir a página.
-- **Checkout:** em `/checkout`, o formulário valida os dados obrigatórios. CPF, telefone, CEP, número do endereço, cartão e CVV removem caracteres que não sejam números. O e-mail precisa ter formato válido, incluindo `@`.
-- **ViaCEP:** ao sair do campo CEP com oito números, o sistema consulta `https://viacep.com.br/ws/{cep}/json/` e preenche endereço, complemento, bairro, cidade e UF. CEP inválido, não encontrado e falha de rede exibem mensagens de erro.
-- **Login:** as páginas de compra e checkout são protegidas. Use uma das contas fictícias: `leitor@universoliterario.com` / `senha123` ou `ana@universoliterario.com` / `senha123`.
-- **Sessão:** após o login é criado um token JWT demonstrativo, com validade de oito horas, salvo no `localStorage`. Assim, a sessão continua ao atualizar a página. Esta é uma simulação de front-end: uma autenticação JWT real precisa de um back-end que assine e valide o token em segurança.
-- **Página 404:** qualquer rota que não existe mostra uma mensagem e um botão para retornar à home.
+- **Front-end (`src/`):** Angular standalone components, Signals (`CarrinhoFacade`, `FavoritosFacade`), Reactive/Template forms, ViaCEP e integração HTTP via interceptor (`authInterceptor`) com envio de credenciais (`withCredentials`).
+- **Back-end (`backend/`):** NestJS modular (`auth`, `livros`, `favoritos`, `pedidos`, `health`), Mongoose, validação de DTOs (`class-validator`), documentação Swagger (`/api/docs`) e testes unitários com Jest.
 
-## Estrutura principal
+## Funcionalidades e Segurança
 
-- `src/app/core/models`: contratos de dados reutilizáveis, como `Livro`.
-- `src/app/core/services`: serviços de infraestrutura e regras compartilhadas: `StorageService`, `AuthService` e `ViaCepService`.
-- `src/app/core/facades`: estado de interface centralizado. `CarrinhoFacade` usa **Signals** para itens, quantidade e total.
-- `src/app/core/guards`: `authGuard` bloqueia acesso a compra e checkout de usuários não autenticados e envia para o login.
-- `src/app/features/auth`: tela de login.
-- `src/app/features/checkout`: formulário de checkout e confirmação de pedido.
-- `src/app/features/comprar`: catálogo e visualização da sacola.
-- `src/app/features/pagina-nao-encontrada`: tela para rotas inválidas.
-- `src/app/app.routes.ts`: define as rotas, a proteção com guard e o fallback 404.
-- `src/app/app.config.ts`: registra roteamento e `HttpClient`, necessário para a consulta ao ViaCEP.
+- **Autenticação real (JWT + Cookies HttpOnly):** cadastro (`/auth/register`), login (`/auth/login`), renovação automática de sessão (`/auth/refresh`), logout (`/auth/logout`) e alteração de senha (`/auth/alterar-senha`) com rotação de tokens e hash `bcryptjs`.
+- **Controle de acesso (RBAC):**
+  - Rotas de cliente (`/comprar`, `/checkout`, `/pedidos`, `/alterar-senha`) protegidas por `authGuard` / `JwtAuthGuard`.
+  - Gestão do catálogo (`/admin/livros` e `POST/PATCH/DELETE /api/v1/livros`) restrita a usuários com perfil `admin` via `adminGuard` e `RolesGuard`.
+- **Catálogo, Sacola e Favoritos:** listagem paginada do MongoDB, busca, sacola persistente com Signals e favoritos sincronizados com a API.
+- **Checkout e Pedidos:** preenchimento automático de endereço via ViaCEP, criação de pedidos com validação de estoque no back-end e histórico em `/pedidos`.
+
+## Como rodar localmente
+
+### 1. Back-end
+```bash
+cd backend
+npm install
+# Crie o arquivo backend/.env com as variáveis de ambiente do projeto
+npm run start:dev
+```
+- API disponível em `http://localhost:3000/api/v1`
+- Swagger disponível em `http://localhost:3000/api/docs`
+- Para popular os 19 livros iniciais (apenas se o banco estiver vazio): `npm run seed`
+
+### 2. Front-end
+```bash
+npm install
+npm start
+```
+- Aplicação disponível em `http://localhost:4200`
+
+## Testes e Build
+
+- **Back-end:** `cd backend && npm test && npm run build`
+- **Front-end:** `npm run build`

@@ -3,7 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable, catchError, finalize, map, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponseEnvelope } from '../models/api-response.model';
-import { Livro } from '../models/livro.model';
+import { CreateLivroPayload, Livro, UpdateLivroPayload } from '../models/livro.model';
 
 interface LivroApi extends Omit<Livro, 'id'> {
   _id: string;
@@ -77,5 +77,47 @@ export class LivrosService {
         }),
         finalize(() => this.carregando.set(false)),
       );
+  }
+
+  criar(payload: CreateLivroPayload): Observable<Livro> {
+    return this.http
+      .post<ApiResponseEnvelope<LivroApi>>(this.apiUrl, payload)
+      .pipe(
+        map((res) => this.mapLivroApi(res.data)),
+        tap((novo) => {
+          this.livros.update((lista) => [novo, ...lista]);
+          this.usandoApi.set(true);
+        }),
+      );
+  }
+
+  atualizar(id: string, payload: UpdateLivroPayload): Observable<Livro> {
+    return this.http
+      .patch<ApiResponseEnvelope<LivroApi>>(`${this.apiUrl}/${id}`, payload)
+      .pipe(
+        map((res) => this.mapLivroApi(res.data)),
+        tap((atualizado) => {
+          this.livros.update((lista) =>
+            lista.map((item) => (String(item.id) === id ? atualizado : item)),
+          );
+        }),
+      );
+  }
+
+  remover(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(
+      tap(() => {
+        this.livros.update((lista) =>
+          lista.filter((item) => String(item.id) !== id),
+        );
+      }),
+    );
+  }
+
+  private mapLivroApi(item: LivroApi): Livro {
+    return {
+      ...item,
+      id: item._id,
+    };
   }
 }

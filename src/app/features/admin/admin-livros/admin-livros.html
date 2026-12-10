@@ -1,0 +1,128 @@
+<section class="admin-container">
+  <header class="admin-header">
+    <div>
+      <h1>Administração de Livros</h1>
+      <p class="subtitle">
+        Cadastre, edite e remova livros diretamente no MongoDB Atlas.
+      </p>
+    </div>
+    <div class="header-actions">
+      <span class="status-badge" [class.online]="usandoApi()">
+        {{ usandoApi() ? 'API Conectada' : 'API Offline (Fallback)' }}
+      </span>
+      <a routerLink="/comprar" class="btn-secondary">Ver Catálogo</a>
+    </div>
+  </header>
+
+  @if (mensagem()) {
+    <div class="alert alert-success" role="status">{{ mensagem() }}</div>
+  }
+  @if (erro()) {
+    <div class="alert alert-error" role="alert">{{ erro() }}</div>
+  }
+
+  <div class="admin-grid">
+    <form class="card form-card" [formGroup]="formulario" (ngSubmit)="salvar()">
+      <h2>{{ modoEdicao() ? 'Editar Livro' : 'Novo Livro' }}</h2>
+
+      <label>
+        Título *
+        <input type="text" formControlName="titulo" placeholder="Ex: Dom Casmurro" />
+      </label>
+
+      <label>
+        Autor *
+        <input type="text" formControlName="autor" placeholder="Ex: Machado de Assis" />
+      </label>
+
+      <div class="row-2">
+        <label>
+          Preço (R$) *
+          <input type="number" step="0.01" min="0" formControlName="preco" />
+        </label>
+        <label>
+          Estoque *
+          <input type="number" min="0" formControlName="estoque" />
+        </label>
+      </div>
+
+      <label>
+        Gênero *
+        <input type="text" formControlName="genero" placeholder="Ex: Literatura brasileira" />
+      </label>
+
+      <label>
+        URL ou caminho da imagem *
+        <input type="text" formControlName="imagem" placeholder="/images/1984.jpeg" />
+      </label>
+
+      <label>
+        Sinopse *
+        <textarea rows="4" formControlName="sinopse" placeholder="Resumo do livro..."></textarea>
+      </label>
+
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="ativo" />
+        Livro ativo no catálogo
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="salvando()">
+          {{ salvando() ? 'Salvando...' : modoEdicao() ? 'Salvar Alterações' : 'Cadastrar Livro' }}
+        </button>
+        @if (modoEdicao()) {
+          <button type="button" class="btn-secondary" (click)="cancelarEdicao()">
+            Cancelar
+          </button>
+        }
+      </div>
+    </form>
+
+    <div class="card list-card">
+      <div class="list-header">
+        <h2>Catálogo ({{ livrosFiltrados().length }})</h2>
+        <input
+          type="search"
+          class="search-input"
+          placeholder="Filtrar por título, autor ou gênero..."
+          [value]="filtro()"
+          (input)="atualizarFiltro($any($event.target).value)"
+        />
+      </div>
+
+      @if (carregando()) {
+        <p class="empty-state">Carregando livros...</p>
+      } @else if (livrosFiltrados().length === 0) {
+        <p class="empty-state">Nenhum livro encontrado.</p>
+      } @else {
+        <ul class="livros-list">
+          @for (livro of livrosFiltrados(); track livro.id) {
+            <li class="livro-item" [class.editing]="editandoId() === '' + livro.id">
+              <img [src]="livro.imagem" [alt]="livro.titulo" class="thumb" />
+              <div class="livro-info">
+                <strong>{{ livro.titulo }}</strong>
+                <span>{{ livro.autor }} · {{ livro.genero }}</span>
+                <span class="preco">
+                  R$ {{ livro.preco | number: '1.2-2' }} · Estoque: {{ livro.estoque ?? 10 }}
+                </span>
+              </div>
+              <div class="item-actions">
+                <button type="button" class="btn-edit" (click)="iniciarEdicao(livro)">
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  class="btn-delete"
+                  [disabled]="removendoId() === '' + livro.id"
+                  (click)="remover(livro)"
+                >
+                  {{ removendoId() === '' + livro.id ? '...' : 'Remover' }}
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+</section>

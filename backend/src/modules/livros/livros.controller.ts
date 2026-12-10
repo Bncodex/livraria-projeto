@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -49,6 +50,7 @@ export class LivrosController {
 
   @Get()
   @HttpCode(HttpStatus.OK)
+  @Header('Cache-Control', 'public, max-age=60, stale-while-revalidate=120')
   @ApiOperation({ summary: 'Lista livros do catálogo com paginação e filtros' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Lista paginada de livros retornada com sucesso.' })
   findAll(@Query() query: QueryLivroDto) {
@@ -57,6 +59,7 @@ export class LivrosController {
 
   @Get(':id')
   @HttpCode(HttpStatus.OK)
+  @Header('Cache-Control', 'public, max-age=60, stale-while-revalidate=120')
   @ApiOperation({ summary: 'Busca um livro específico pelo ObjectId' })
   @ApiParam({ name: 'id', description: 'ObjectId do livro no MongoDB' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Livro encontrado.' })

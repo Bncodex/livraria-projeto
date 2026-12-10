@@ -98,7 +98,7 @@
         <ul class="livros-list">
           @for (livro of livrosFiltrados(); track livro.id) {
             <li class="livro-item" [class.editing]="editandoId() === '' + livro.id">
-              <img [src]="livro.imagem" [alt]="livro.titulo" class="thumb" />
+              <img [src]="livro.imagem" [alt]="livro.titulo" class="thumb" loading="lazy" decoding="async" />
               <div class="livro-info">
                 <strong>{{ livro.titulo }}</strong>
                 <span>{{ livro.autor }} · {{ livro.genero }}</span>

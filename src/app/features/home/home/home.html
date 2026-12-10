@@ -95,7 +95,7 @@
         <a class="book-card" routerLink="/comprar">
           <div class="image-stage">
             <span class="rank">0{{ i + 1 }}</span>
-            <img [src]="livro.imagem" [alt]="'Capa do livro ' + livro.titulo" />
+            <img [src]="livro.imagem" [alt]="'Capa do livro ' + livro.titulo" loading="lazy" decoding="async" />
           </div>
           <div class="book-info">
             <span class="book-genre">{{ livro.genero }}</span>

@@ -50,7 +50,22 @@ export class LivrosService {
   readonly carregando = signal(false);
   readonly usandoApi = signal(false);
 
-  carregar(busca?: string, genero?: string): Observable<Livro[]> {
+  private ultimaChaveBusca: string | null = null;
+  private ultimaCargaEm = 0;
+  private readonly cacheTtlMs = 60_000;
+
+  carregar(busca?: string, genero?: string, forcar = false): Observable<Livro[]> {
+    const chave = `${busca?.trim() ?? ''}|${genero?.trim() ?? ''}`;
+    const cacheValido =
+      !forcar &&
+      this.usandoApi() &&
+      this.ultimaChaveBusca === chave &&
+      Date.now() - this.ultimaCargaEm < this.cacheTtlMs;
+
+    if (cacheValido) {
+      return of(this.livros());
+    }
+
     let params = new HttpParams().set('limit', '50');
     if (busca?.trim()) params = params.set('busca', busca.trim());
     if (genero?.trim() && genero !== 'Todos') params = params.set('genero', genero.trim());
@@ -69,6 +84,8 @@ export class LivrosService {
           if (itens.length > 0) {
             this.livros.set(itens);
             this.usandoApi.set(true);
+            this.ultimaChaveBusca = chave;
+            this.ultimaCargaEm = Date.now();
           }
         }),
         catchError(() => {

@@ -11,10 +11,19 @@
   white-space: nowrap;
 }
 .guest-actions { display: inline-flex; align-items: center; gap: 8px; }
-.session-name {
-  max-width: 145px;
+.session a.session-name {
+  max-width: 155px;
   overflow: hidden;
   text-overflow: ellipsis;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-soft);
+  padding: 6px 8px;
+  font-size: 0.78rem;
+}
+.session a.session-name:hover {
+  background: rgba(185, 142, 255, 0.12);
+  color: var(--brand);
 }
 .session button,
 .session a,

@@ -39,10 +39,14 @@ export const routes: Routes = [
     canActivate: [adminGuard],
   },
   {
-    path: 'alterar-senha',
-    loadComponent: () =>
-      import('./features/auth/alterar-senha/alterar-senha').then((m) => m.AlterarSenha),
+    path: 'perfil',
+    loadComponent: () => import('./features/perfil/perfil').then((m) => m.Perfil),
     canActivate: [authGuard],
+  },
+  {
+    path: 'alterar-senha',
+    redirectTo: 'perfil',
+    pathMatch: 'full',
   },
   {
     path: 'login',

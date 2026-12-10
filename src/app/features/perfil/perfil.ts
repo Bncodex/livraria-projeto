@@ -2,16 +2,16 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { AuthService } from '../../../core/services/auth.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
-  selector: 'app-alterar-senha',
+  selector: 'app-perfil',
   imports: [FormsModule, RouterLink],
-  templateUrl: './alterar-senha.html',
-  styleUrl: './alterar-senha.css',
+  templateUrl: './perfil.html',
+  styleUrl: './perfil.css',
 })
-export class AlterarSenha {
-  private readonly auth = inject(AuthService);
+export class Perfil {
+  readonly auth = inject(AuthService);
 
   senhaAtual = '';
   novaSenha = '';
@@ -21,7 +21,7 @@ export class AlterarSenha {
   readonly erro = signal('');
   readonly sucesso = signal('');
 
-  salvar(): void {
+  salvarSenha(): void {
     this.erro.set('');
     this.sucesso.set('');
 
@@ -56,8 +56,7 @@ export class AlterarSenha {
       },
       error: (err: HttpErrorResponse) => {
         this.enviando.set(false);
-        const mensagem =
-          (err.error as { message?: string | string[] } | null)?.message;
+        const mensagem = (err.error as { message?: string | string[] } | null)?.message;
         this.erro.set(
           Array.isArray(mensagem)
             ? mensagem[0]

@@ -26,7 +26,7 @@
           <div class="fav-list">
             @for (livro of favoritos.itens(); track livro.id) {
               <article class="fav-card">
-                <img [src]="livro.imagem" [alt]="'Capa de ' + livro.titulo" class="fav-cover" />
+                <img [src]="livro.imagem" [alt]="'Capa de ' + livro.titulo" class="fav-cover" loading="lazy" decoding="async" />
                 <div class="fav-details">
                   <span class="fav-genre">{{ livro.genero }}</span>
                   <h4 class="fav-title">{{ livro.titulo }}</h4>

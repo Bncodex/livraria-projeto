@@ -1,0 +1,101 @@
+<main class="profile-page">
+  <section class="profile-card">
+    <a class="home-link" routerLink="/">← Voltar para o início</a>
+    <a class="brand" routerLink="/">
+      <img src="/images/logoprojeto-removebg-preview.png" alt="Universo Literário" />
+    </a>
+
+    <p class="eyebrow">Área do leitor</p>
+    <h1>Meu perfil.</h1>
+
+    @if (auth.usuario(); as usuario) {
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Nome</span>
+          <strong>{{ usuario.nome }}</strong>
+        </div>
+        <div class="info-item">
+          <span class="info-label">E-mail</span>
+          <strong>{{ usuario.email }}</strong>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Tipo de conta</span>
+          <span class="role-badge" [class.admin]="auth.ehAdmin()">
+            {{ auth.ehAdmin() ? 'Administrador' : 'Leitor' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="quick-links">
+        <a routerLink="/pedidos" class="quick-link">Meus pedidos →</a>
+        @if (auth.ehAdmin()) {
+          <a routerLink="/admin/livros" class="quick-link admin-link">Painel Admin (Livros) →</a>
+        }
+      </div>
+    }
+
+    <hr class="divider" />
+
+    <section class="security-section">
+      <p class="eyebrow">Segurança</p>
+      <h2>Alterar senha</h2>
+      <p class="subtitle">
+        Mantenha sua conta protegida atualizando sua senha periodicamente.
+      </p>
+
+      <form (ngSubmit)="salvarSenha()" class="form">
+        <label class="field">
+          <span>Senha atual</span>
+          <input
+            type="password"
+            name="senhaAtual"
+            [(ngModel)]="senhaAtual"
+            placeholder="Digite sua senha atual"
+            autocomplete="current-password"
+            required
+          />
+        </label>
+
+        <label class="field">
+          <span>Nova senha</span>
+          <input
+            type="password"
+            name="novaSenha"
+            [(ngModel)]="novaSenha"
+            placeholder="Mínimo de 6 caracteres"
+            autocomplete="new-password"
+            minlength="6"
+            maxlength="72"
+            required
+          />
+        </label>
+
+        <label class="field">
+          <span>Confirmar nova senha</span>
+          <input
+            type="password"
+            name="confirmarNovaSenha"
+            [(ngModel)]="confirmarNovaSenha"
+            placeholder="Repita a nova senha"
+            autocomplete="new-password"
+            minlength="6"
+            maxlength="72"
+            required
+          />
+        </label>
+
+        @if (erro()) {
+          <p class="feedback erro" role="alert">{{ erro() }}</p>
+        }
+
+        @if (sucesso()) {
+          <p class="feedback sucesso" role="status">{{ sucesso() }}</p>
+        }
+
+        <button type="submit" class="btn-primary" [disabled]="enviando()">
+          {{ enviando() ? 'Atualizando...' : 'Atualizar senha' }}
+        </button>
+      </form>
+    </section>
+  </section>
+</main>

@@ -1,8 +1,7 @@
 @if (auth.estaLogado() && auth.usuario(); as usuario) {
   <div class="session">
-    <span class="session-name" title="Conta conectada">Olá, {{ usuario.nome }}</span
-    ><a routerLink="/pedidos">Pedidos</a><a routerLink="/alterar-senha">Senha</a
-    >@if (auth.ehAdmin()) {<a routerLink="/admin/livros">Admin</a>}<button type="button" (click)="sair()">Sair</button>
+    <a class="session-name" routerLink="/perfil" title="Abrir meu perfil">Olá, {{ usuario.nome }}</a
+    ><a routerLink="/pedidos">Pedidos</a><button type="button" (click)="sair()">Sair</button>
   </div>
 } @else {
   <div class="guest-actions"><a class="login-link" routerLink="/login">Entrar</a></div>

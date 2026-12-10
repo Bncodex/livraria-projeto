@@ -1,4 +1,4 @@
-import { ConflictException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { getModelToken } from '@nestjs/mongoose';
@@ -179,5 +179,56 @@ describe('AuthService', () => {
 
     const renovado = await service.refresh('valid-refresh-token');
     expect(renovado.token).toBe('jwt-token-assinado');
+  });
+
+  it('deve alterar a senha quando a senha atual for válida', async () => {
+    const senhaHash = await bcrypt.hash('senhaAntiga123', 4);
+    const save = jest.fn().mockResolvedValue(undefined);
+
+    mockUsuarioModel.findOne.mockReturnValue({
+      select: jest.fn().mockReturnThis(),
+      exec: jest.fn().mockResolvedValue({
+        _id: { toString: () => '6745a1b2c3d4e5f6a7b8c9d1' },
+        nome: 'Ana Leitora',
+        email: 'ana@universoliterario.com',
+        perfil: PerfilUsuario.LEITOR,
+        senhaHash,
+        save,
+      }),
+    });
+
+    const result = await service.alterarSenha('6745a1b2c3d4e5f6a7b8c9d1', {
+      senhaAtual: 'senhaAntiga123',
+      novaSenha: 'novaSenha456',
+    });
+
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(result.token).toBe('jwt-token-assinado');
+  });
+
+  it('deve rejeitar alteração de senha se nova senha for igual à atual ou atual incorreta', async () => {
+    await expect(
+      service.alterarSenha('6745a1b2c3d4e5f6a7b8c9d1', {
+        senhaAtual: 'mesmaSenha123',
+        novaSenha: 'mesmaSenha123',
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    const senhaHash = await bcrypt.hash('senhaCorreta123', 4);
+    mockUsuarioModel.findOne.mockReturnValue({
+      select: jest.fn().mockReturnThis(),
+      exec: jest.fn().mockResolvedValue({
+        _id: { toString: () => '6745a1b2c3d4e5f6a7b8c9d1' },
+        senhaHash,
+        save: jest.fn(),
+      }),
+    });
+
+    await expect(
+      service.alterarSenha('6745a1b2c3d4e5f6a7b8c9d1', {
+        senhaAtual: 'senhaErrada',
+        novaSenha: 'novaSenha456',
+      }),
+    ).rejects.toThrow(UnauthorizedException);
   });
 });

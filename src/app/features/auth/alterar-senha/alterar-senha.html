@@ -1,0 +1,62 @@
+<main class="alterar-senha-page">
+  <section class="card">
+    <header class="card-header">
+      <h1>Alterar senha</h1>
+      <p>Mantenha sua conta segura atualizando sua senha periodicamente.</p>
+    </header>
+
+    <form (ngSubmit)="salvar()" class="form">
+      <label class="field">
+        <span>Senha atual</span>
+        <input
+          type="password"
+          name="senhaAtual"
+          [(ngModel)]="senhaAtual"
+          autocomplete="current-password"
+          required
+        />
+      </label>
+
+      <label class="field">
+        <span>Nova senha</span>
+        <input
+          type="password"
+          name="novaSenha"
+          [(ngModel)]="novaSenha"
+          autocomplete="new-password"
+          minlength="6"
+          maxlength="72"
+          required
+        />
+      </label>
+
+      <label class="field">
+        <span>Confirmar nova senha</span>
+        <input
+          type="password"
+          name="confirmarNovaSenha"
+          [(ngModel)]="confirmarNovaSenha"
+          autocomplete="new-password"
+          minlength="6"
+          maxlength="72"
+          required
+        />
+      </label>
+
+      @if (erro()) {
+        <p class="feedback erro" role="alert">{{ erro() }}</p>
+      }
+
+      @if (sucesso()) {
+        <p class="feedback sucesso" role="status">{{ sucesso() }}</p>
+      }
+
+      <div class="actions">
+        <button type="submit" class="btn-primary" [disabled]="enviando()">
+          {{ enviando() ? 'Salvando...' : 'Atualizar senha' }}
+        </button>
+        <a routerLink="/" class="btn-link">Voltar à loja</a>
+      </div>
+    </form>
+  </section>
+</main>

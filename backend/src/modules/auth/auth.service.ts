@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   UnauthorizedException,
@@ -9,6 +10,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcryptjs';
 import { CookieOptions, Response } from 'express';
 import { Model } from 'mongoose';
+import { ChangePasswordDto } from './dto/change-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { Usuario, UsuarioDocument } from './schemas/usuario.schema';
@@ -63,18 +65,39 @@ export class AuthService {
     return this.gerarRespostaSessao(usuario);
   }
 
+  async alterarSenha(usuarioId: string, dto: ChangePasswordDto) {
+    if (dto.senhaAtual === dto.novaSenha) {
+      throw new BadRequestException('A nova senha deve ser diferente da senha atual.');
+    }
+
+    const usuario = await this.usuarioModel
+      .findOne({ _id: usuarioId, ativo: true })
+      .select('+senhaHash')
+      .exec();
+
+    if (!usuario) {
+      throw new UnauthorizedException('Usuário não encontrado ou inativo.');
+    }
+
+    const senhaValida = await bcrypt.compare(dto.senhaAtual, usuario.senhaHash);
+    if (!senhaValida) {
+      throw new UnauthorizedException('A senha atual informada está incorreta.');
+    }
+
+    usuario.senhaHash = await bcrypt.hash(dto.novaSenha, 10);
+    await usuario.save();
+
+    return this.gerarRespostaSessao(usuario);
+  }
+
   async refresh(refreshToken?: string) {
     if (!refreshToken) {
       throw new UnauthorizedException('Refresh token ausente.');
     }
 
     try {
-      const refreshSecret =
-        this.configService.get<string>('JWT_REFRESH_SECRET') ||
-        'dev-refresh-secret-troque-em-producao';
-
       const payload = this.jwtService.verify<JwtPayload>(refreshToken, {
-        secret: refreshSecret,
+        secret: this.getRefreshSecret(),
       });
 
       const usuario = await this.usuarioModel
@@ -135,15 +158,13 @@ export class AuthService {
     };
 
     const accessToken = this.jwtService.sign(payload);
-    const refreshSecret =
-      this.configService.get<string>('JWT_REFRESH_SECRET') ||
-      'dev-refresh-secret-troque-em-producao';
-    const refreshExpiresIn =
-      this.configService.get<string>('JWT_REFRESH_EXPIRES_IN') || '7d';
+    const refreshExpiresIn = (this.configService.get<string>(
+      'JWT_REFRESH_EXPIRES_IN',
+    ) || '7d') as import('@nestjs/jwt').JwtSignOptions['expiresIn'];
 
     const refreshToken = this.jwtService.sign(payload, {
-      secret: refreshSecret,
-      expiresIn: refreshExpiresIn as any,
+      secret: this.getRefreshSecret(),
+      expiresIn: refreshExpiresIn,
     });
 
     return {
@@ -156,5 +177,14 @@ export class AuthService {
       token: accessToken,
       refreshToken,
     };
+  }
+
+  private getRefreshSecret(): string {
+    const isProd = this.configService.get<string>('NODE_ENV') === 'production';
+    const refreshSecret = this.configService.get<string>('JWT_REFRESH_SECRET');
+    if (isProd && !refreshSecret) {
+      throw new Error('JWT_REFRESH_SECRET deve ser definido em produção.');
+    }
+    return refreshSecret || 'dev-refresh-secret-troque-em-producao';
   }
 }

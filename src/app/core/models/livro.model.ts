@@ -10,3 +10,9 @@ export interface Livro {
   estoque?: number;
   ativo?: boolean;
 }
+
+/** Contrato tipado para criação de livro (POST /api/v1/livros). */
+export type CreateLivroPayload = Omit<Livro, 'id' | '_id'>;
+
+/** Contrato tipado para atualização parcial de livro (PATCH /api/v1/livros/:id). */
+export type UpdateLivroPayload = Partial<CreateLivroPayload>;

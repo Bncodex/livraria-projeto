@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { SobreNosComponent } from './features/sobre-nos/sobre-nos/sobre-nos';
+import { adminGuard } from './core/guards/admin.guard';
 import { authGuard } from './core/guards/auth.guard';
 
 
@@ -30,6 +30,18 @@ export const routes: Routes = [
   {
     path: 'pedidos',
     loadComponent: () => import('./features/pedidos/pedidos').then((m) => m.Pedidos),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'admin/livros',
+    loadComponent: () =>
+      import('./features/admin/admin-livros/admin-livros').then((m) => m.AdminLivros),
+    canActivate: [adminGuard],
+  },
+  {
+    path: 'alterar-senha',
+    loadComponent: () =>
+      import('./features/auth/alterar-senha/alterar-senha').then((m) => m.AlterarSenha),
     canActivate: [authGuard],
   },
   {

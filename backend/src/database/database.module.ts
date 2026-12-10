@@ -18,9 +18,14 @@ import { Connection } from 'mongoose';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => {
         const logger = new Logger('DatabaseModule');
+        const isProd = configService.get<string>('NODE_ENV') === 'production';
+        const configuredUri = configService.get<string>('MONGODB_URI');
+        if (isProd && !configuredUri) {
+          throw new Error('MONGODB_URI deve ser definida em produção.');
+        }
+
         const uri =
-          configService.get<string>('MONGODB_URI') ||
-          'mongodb://127.0.0.1:27017/universo_literario';
+          configuredUri || 'mongodb://127.0.0.1:27017/universo_literario';
         const dbName = configService.get<string>('MONGODB_DB_NAME', 'universo_literario');
 
         return {

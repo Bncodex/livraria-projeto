@@ -76,6 +76,14 @@ export class PedidosService {
       .exec();
   }
 
+  async findAllAdmin(): Promise<PedidoDocument[]> {
+    return this.pedidoModel
+      .find()
+      .populate('usuarioId', 'nome email')
+      .sort({ createdAt: -1 })
+      .exec();
+  }
+
   async findOne(id: string, usuarioId: string, perfil: PerfilUsuario): Promise<PedidoDocument> {
     const pedido = await this.pedidoModel.findById(id).exec();
     if (!pedido) {

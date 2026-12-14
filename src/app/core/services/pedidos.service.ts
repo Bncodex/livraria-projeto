@@ -22,6 +22,7 @@ interface PedidoApi {
   total: number;
   status?: string;
   enderecoEntrega?: EnderecoEntrega;
+  usuarioId?: string | { _id?: string; nome?: string; email?: string };
 }
 
 const OBJECT_ID_REGEX = /^[a-fA-F0-9]{24}$/;
@@ -90,6 +91,18 @@ export class PedidosService {
     return of(this.criarPedidoLocal(itensCarrinho, total, enderecoEntrega));
   }
 
+  carregarTodosAdmin(): Observable<Pedido[]> {
+    return this.http
+      .get<ApiResponseEnvelope<PedidoApi[]>>(`${this.apiUrl}/admin/todos`)
+      .pipe(map((res) => (res.data ?? []).map((p) => this.mapearPedidoApi(p))));
+  }
+
+  atualizarStatus(id: string, status: string): Observable<Pedido> {
+    return this.http
+      .patch<ApiResponseEnvelope<PedidoApi>>(`${this.apiUrl}/${id}/status`, { status })
+      .pipe(map((res) => this.mapearPedidoApi(res.data)));
+  }
+
   private criarPedidoLocal(
     itens: Pedido['itens'],
     total: number,
@@ -114,12 +127,21 @@ export class PedidosService {
   }
 
   private mapearPedidoApi(api: PedidoApi): Pedido {
+    const cliente =
+      api.usuarioId && typeof api.usuarioId === 'object'
+        ? {
+            nome: api.usuarioId.nome ?? 'Cliente',
+            email: api.usuarioId.email ?? '',
+          }
+        : undefined;
+
     return {
       id: api._id,
       criadoEm: api.createdAt ?? new Date().toISOString(),
       total: api.total,
       status: api.status,
       enderecoEntrega: api.enderecoEntrega,
+      cliente,
       itens: (api.itens ?? []).map((item) => ({
         quantidade: item.quantidade,
         livro: {

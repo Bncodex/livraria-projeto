@@ -13,7 +13,7 @@ import { Model } from 'mongoose';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
-import { Usuario, UsuarioDocument } from './schemas/usuario.schema';
+import { PerfilUsuario, Usuario, UsuarioDocument } from './schemas/usuario.schema';
 import {
   ACCESS_TOKEN_COOKIE,
   JwtPayload,
@@ -41,6 +41,7 @@ export class AuthService {
       nome: registerDto.nome.trim(),
       email: emailNormalizado,
       senhaHash,
+      perfil: PerfilUsuario.LEITOR,
     });
 
     return this.gerarRespostaSessao(usuario);

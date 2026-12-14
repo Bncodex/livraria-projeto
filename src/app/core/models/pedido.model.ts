@@ -10,6 +10,11 @@ export interface EnderecoEntrega {
   uf: string;
 }
 
+export interface ClientePedido {
+  nome: string;
+  email: string;
+}
+
 export interface Pedido {
   id: string | number;
   criadoEm: string;
@@ -17,4 +22,5 @@ export interface Pedido {
   total: number;
   status?: string;
   enderecoEntrega?: EnderecoEntrega;
+  cliente?: ClientePedido;
 }

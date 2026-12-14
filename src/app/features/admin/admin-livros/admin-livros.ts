@@ -5,7 +5,19 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { CreateLivroPayload, Livro } from '../../../core/models/livro.model';
+import { Pedido } from '../../../core/models/pedido.model';
 import { LivrosService } from '../../../core/services/livros.service';
+import { PedidosService } from '../../../core/services/pedidos.service';
+
+export type AbaAdmin = 'livros' | 'pedidos';
+
+export const STATUS_PEDIDO_OPCOES = [
+  { valor: 'confirmado', label: 'Confirmado' },
+  { valor: 'pago', label: 'Pago' },
+  { valor: 'enviado', label: 'Enviado' },
+  { valor: 'entregue', label: 'Entregue' },
+  { valor: 'cancelado', label: 'Cancelado' },
+] as const;
 
 @Component({
   selector: 'app-admin-livros',
@@ -17,11 +29,13 @@ import { LivrosService } from '../../../core/services/livros.service';
 export class AdminLivros implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly livrosService = inject(LivrosService);
+  private readonly pedidosService = inject(PedidosService);
 
   readonly livros = this.livrosService.livros;
   readonly carregando = this.livrosService.carregando;
   readonly usandoApi = this.livrosService.usandoApi;
 
+  readonly abaAtiva = signal<AbaAdmin>('livros');
   readonly editandoId = signal<string | null>(null);
   readonly salvando = signal(false);
   readonly removendoId = signal<string | null>(null);
@@ -29,7 +43,28 @@ export class AdminLivros implements OnInit {
   readonly mensagem = signal<string | null>(null);
   readonly erro = signal<string | null>(null);
 
+  // Pedidos (Admin)
+  readonly pedidos = signal<Pedido[]>([]);
+  readonly carregandoPedidos = signal(false);
+  readonly atualizandoPedidoId = signal<string | null>(null);
+  readonly filtroPedido = signal('');
+  readonly statusOpcoes = STATUS_PEDIDO_OPCOES;
+
   readonly modoEdicao = computed(() => this.editandoId() !== null);
+
+  // KPIs do painel
+  readonly totalLivrosAtivos = computed(
+    () => this.livros().filter((l) => l.ativo !== false).length,
+  );
+  readonly livrosEstoqueBaixo = computed(
+    () => this.livros().filter((l) => (l.estoque ?? 0) <= 5).length,
+  );
+  readonly totalPedidos = computed(() => this.pedidos().length);
+  readonly receitaTotal = computed(() =>
+    this.pedidos()
+      .filter((p) => p.status !== 'cancelado')
+      .reduce((acc, p) => acc + (p.total ?? 0), 0),
+  );
 
   readonly livrosFiltrados = computed(() => {
     const termo = this.filtro().trim().toLowerCase();
@@ -40,6 +75,23 @@ export class AdminLivros implements OnInit {
         l.autor.toLowerCase().includes(termo) ||
         l.genero.toLowerCase().includes(termo),
     );
+  });
+
+  readonly pedidosFiltrados = computed(() => {
+    const termo = this.filtroPedido().trim().toLowerCase();
+    if (!termo) return this.pedidos();
+    return this.pedidos().filter((p) => {
+      const id = String(p.id).toLowerCase();
+      const nome = (p.cliente?.nome ?? '').toLowerCase();
+      const email = (p.cliente?.email ?? '').toLowerCase();
+      const status = (p.status ?? '').toLowerCase();
+      return (
+        id.includes(termo) ||
+        nome.includes(termo) ||
+        email.includes(termo) ||
+        status.includes(termo)
+      );
+    });
   });
 
   readonly formulario = this.fb.group({
@@ -55,10 +107,63 @@ export class AdminLivros implements OnInit {
 
   ngOnInit(): void {
     this.livrosService.carregar().subscribe();
+    this.carregarPedidos();
+  }
+
+  selecionarAba(aba: AbaAdmin): void {
+    this.abaAtiva.set(aba);
+    this.limparAvisos();
+    if (aba === 'pedidos' && this.pedidos().length === 0) {
+      this.carregarPedidos();
+    }
+  }
+
+  carregarPedidos(): void {
+    this.carregandoPedidos.set(true);
+    this.pedidosService
+      .carregarTodosAdmin()
+      .pipe(finalize(() => this.carregandoPedidos.set(false)))
+      .subscribe({
+        next: (lista) => this.pedidos.set(lista),
+        error: () => {
+          // Silencioso no init se offline; exibe erro apenas se estiver na aba pedidos
+          if (this.abaAtiva() === 'pedidos') {
+            this.erro.set('Não foi possível carregar os pedidos do servidor.');
+          }
+        },
+      });
+  }
+
+  atualizarStatusPedido(pedido: Pedido, novoStatus: string): void {
+    const id = String(pedido.id);
+    if (!novoStatus || pedido.status === novoStatus) return;
+
+    this.limparAvisos();
+    this.atualizandoPedidoId.set(id);
+    this.pedidosService
+      .atualizarStatus(id, novoStatus)
+      .pipe(finalize(() => this.atualizandoPedidoId.set(null)))
+      .subscribe({
+        next: (pedidoAtualizado) => {
+          this.pedidos.update((lista) =>
+            lista.map((p) =>
+              String(p.id) === id ? { ...p, status: pedidoAtualizado.status } : p,
+            ),
+          );
+          this.mensagem.set(`Status do pedido #${id.slice(-6)} atualizado para "${novoStatus}".`);
+        },
+        error: (err: unknown) => {
+          this.erro.set(this.extrairMensagemErro(err));
+        },
+      });
   }
 
   atualizarFiltro(valor: string): void {
     this.filtro.set(valor);
+  }
+
+  atualizarFiltroPedido(valor: string): void {
+    this.filtroPedido.set(valor);
   }
 
   iniciarEdicao(livro: Livro): void {
@@ -122,7 +227,7 @@ export class AdminLivros implements OnInit {
         this.mensagem.set(
           idAtual
             ? `Livro "${livroSalvo.titulo}" atualizado com sucesso.`
-            : `Livro "${livroSalvo.titulo}" cadastrado com sucesso.`,
+            : `Livro "${livroSalvo.titulo}" publicado no catálogo público!`,
         );
         this.cancelarEdicao();
       },
@@ -167,6 +272,7 @@ export class AdminLivros implements OnInit {
       if (Array.isArray(apiMsg)) return apiMsg.join(' ');
       if (typeof apiMsg === 'string') return apiMsg;
       if (err.status === 401) return 'Sessão expirada. Faça login novamente.';
+      if (err.status === 403) return 'Acesso restrito a administradores.';
       if (err.status === 0) return 'Não foi possível conectar ao back-end.';
     }
     return 'Ocorreu um erro ao processar a operação.';

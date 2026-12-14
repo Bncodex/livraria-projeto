@@ -20,7 +20,10 @@ import {
 } from '@nestjs/swagger';
 import { Request } from 'express';
 import { ParseObjectIdPipe } from '../../common/pipes/parse-object-id.pipe';
+import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { PerfilUsuario } from '../auth/schemas/usuario.schema';
 import { JwtPayload } from '../auth/strategies/jwt.strategy';
 import { CreatePedidoDto } from './dto/create-pedido.dto';
 import { UpdatePedidoStatusDto } from './dto/update-pedido-status.dto';
@@ -56,6 +59,17 @@ export class PedidosController {
     return this.pedidosService.findAllByUsuario(req.user.sub);
   }
 
+  @Get('admin/todos')
+  @UseGuards(RolesGuard)
+  @Roles(PerfilUsuario.ADMIN)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Lista todos os pedidos de todos os usuários (apenas admin)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Todos os pedidos retornados com sucesso.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Acesso restrito a administradores.' })
+  findAllAdmin() {
+    return this.pedidosService.findAllAdmin();
+  }
+
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Retorna os detalhes de um pedido específico' })
@@ -68,8 +82,10 @@ export class PedidosController {
   }
 
   @Patch(':id/status')
+  @UseGuards(RolesGuard)
+  @Roles(PerfilUsuario.ADMIN)
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Atualiza o status de um pedido' })
+  @ApiOperation({ summary: 'Atualiza o status de um pedido (apenas admin)' })
   @ApiParam({ name: 'id', description: 'ObjectId do pedido no MongoDB' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Status atualizado com sucesso.' })
   @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Sem permissão para alterar este pedido.' })

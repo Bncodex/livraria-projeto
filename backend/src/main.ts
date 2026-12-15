@@ -2,7 +2,9 @@ import { INestApplication, Logger, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import cookieParser from 'cookie-parser';
+import express from 'express';
 import helmet from 'helmet';
+import { join } from 'path';
 import { AppModule } from './app.module';
 import { setupSwagger } from './common/config/swagger.config';
 
@@ -24,6 +26,15 @@ export function configureApp(app: INestApplication): void {
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
+
+  app.use(
+    '/uploads',
+    express.static(join(process.cwd(), 'uploads'), {
+      dotfiles: 'deny',
+      index: false,
+      maxAge: '7d',
     }),
   );
 

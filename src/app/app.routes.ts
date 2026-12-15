@@ -13,7 +13,6 @@ export const routes: Routes = [
   {
     path: 'comprar',
     loadComponent: () => import('./features/comprar/compras/compras').then((m) => m.Compras),
-    canActivate: [authGuard],
   },
 
    

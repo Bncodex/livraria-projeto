@@ -50,3 +50,6 @@ Thumbs.db
 #antigravity skills
 
 antigravity-skills/
+
+# Uploads locais de capas
+backend/uploads/

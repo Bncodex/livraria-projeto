@@ -1,5 +1,5 @@
 <main class="home-page">
-  <div class="announcement"><span>✦</span> Frete calculado no checkout · Curadoria feita por leitores</div>
+  <div class="announcement">Curadoria independente · Envio para todo o Brasil · Frete calculado no checkout</div>
   <header class="topbar">
     <a class="brand" routerLink="/" aria-label="Página inicial do Universo Literário">
       <img src="/images/logoprojeto-removebg-preview.png" alt="" />
@@ -75,13 +75,51 @@
   </section>
 
   <section id="categorias" class="categories" aria-labelledby="categories-title">
-    <div class="section-heading">
-      <div><p class="eyebrow">Escolha seu caminho</p><h2 id="categories-title">Explore por categoria</h2></div>
-    </div>
-    <div class="category-grid">
-      <a routerLink="/comprar" class="category-card fantasy"><span>✦</span><div><small>Outros mundos</small><h3>Fantasia</h3></div><b>→</b></a>
-      <a routerLink="/comprar" class="category-card classics"><span>“</span><div><small>Leituras eternas</small><h3>Clássicos</h3></div><b>→</b></a>
-      <a routerLink="/comprar" class="category-card romance"><span>♡</span><div><small>Histórias que ficam</small><h3>Romance</h3></div><b>→</b></a>
+    <div class="categories-layout">
+      <div class="categories-aside">
+        <p class="eyebrow">Escolha seu caminho</p>
+        <h2 id="categories-title">Explore por categoria</h2>
+        <p class="categories-lead">
+          Navegue pelas nossas três curadorias principais e encontre a próxima história para a sua estante.
+        </p>
+        <a routerLink="/comprar" class="categories-all-link">Ver catálogo completo <span>→</span></a>
+      </div>
+
+      <ol class="category-map">
+      <li class="map-step">
+        <span class="map-node" aria-hidden="true">01</span>
+        <a routerLink="/comprar" class="map-branch">
+          <div class="map-branch-copy">
+            <small>Outros mundos</small>
+            <h3>Fantasia</h3>
+            <p>Reinos, magia e jornadas que expandem a imaginação.</p>
+          </div>
+          <span class="map-arrow">Explorar <b>→</b></span>
+        </a>
+      </li>
+      <li class="map-step">
+        <span class="map-node" aria-hidden="true">02</span>
+        <a routerLink="/comprar" class="map-branch">
+          <div class="map-branch-copy">
+            <small>Leituras eternas</small>
+            <h3>Clássicos</h3>
+            <p>Obras que atravessaram gerações e continuam essenciais.</p>
+          </div>
+          <span class="map-arrow">Explorar <b>→</b></span>
+        </a>
+      </li>
+      <li class="map-step">
+        <span class="map-node" aria-hidden="true">03</span>
+        <a routerLink="/comprar" class="map-branch">
+          <div class="map-branch-copy">
+            <small>Histórias que ficam</small>
+            <h3>Romance</h3>
+            <p>Encontros, escolhas e sentimentos que acompanham você.</p>
+          </div>
+          <span class="map-arrow">Explorar <b>→</b></span>
+        </a>
+      </li>
+    </ol>
     </div>
   </section>
 

@@ -38,7 +38,9 @@ export class AdminLivros implements OnInit {
   readonly abaAtiva = signal<AbaAdmin>('livros');
   readonly editandoId = signal<string | null>(null);
   readonly salvando = signal(false);
+  readonly enviandoCapa = signal(false);
   readonly removendoId = signal<string | null>(null);
+  readonly nomeArquivoCapa = signal<string | null>(null);
   readonly filtro = signal('');
   readonly mensagem = signal<string | null>(null);
   readonly erro = signal<string | null>(null);
@@ -158,6 +160,44 @@ export class AdminLivros implements OnInit {
       });
   }
 
+  aoSelecionarFoto(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const arquivo = input.files?.[0];
+    if (!arquivo) return;
+
+    this.limparAvisos();
+    const tiposPermitidos = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!tiposPermitidos.includes(arquivo.type)) {
+      this.erro.set('Formato inválido. Envie apenas JPG, PNG ou WebP.');
+      input.value = '';
+      return;
+    }
+
+    const tamanhoMaximoBytes = 2 * 1024 * 1024;
+    if (arquivo.size > tamanhoMaximoBytes) {
+      this.erro.set('A imagem excede o limite de 2 MB.');
+      input.value = '';
+      return;
+    }
+
+    this.enviandoCapa.set(true);
+    this.livrosService
+      .uploadCapa(arquivo)
+      .pipe(finalize(() => this.enviandoCapa.set(false)))
+      .subscribe({
+        next: (urlCapa) => {
+          this.formulario.controls.imagem.setValue(urlCapa);
+          this.nomeArquivoCapa.set(arquivo.name);
+          this.mensagem.set('Capa enviada com sucesso! Salve o livro para aplicar.');
+        },
+        error: (err: unknown) => {
+          this.erro.set(this.extrairMensagemErro(err));
+        },
+      });
+
+    input.value = '';
+  }
+
   atualizarFiltro(valor: string): void {
     this.filtro.set(valor);
   }
@@ -168,6 +208,7 @@ export class AdminLivros implements OnInit {
 
   iniciarEdicao(livro: Livro): void {
     this.limparAvisos();
+    this.nomeArquivoCapa.set(null);
     this.editandoId.set(String(livro.id));
     this.formulario.setValue({
       titulo: livro.titulo,
@@ -183,6 +224,7 @@ export class AdminLivros implements OnInit {
 
   cancelarEdicao(): void {
     this.editandoId.set(null);
+    this.nomeArquivoCapa.set(null);
     this.formulario.reset({
       titulo: '',
       autor: '',

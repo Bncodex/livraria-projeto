@@ -1,24 +1,20 @@
 .login-page {
-  --ink: #f3effb;
-  --ink-soft: #b6c2d9;
-  --paper: #090d1a;
-  --paper-deep: #12182b;
-  --surface: rgba(20, 27, 48, 0.84);
-  --line: rgba(181, 138, 229, 0.22);
-  --brand: #b98eff;
-  --brand-deep: #d4b8ff;
-  --brand-soft: rgba(124, 77, 255, 0.2);
+  --ink: #f5f3fa;
+  --ink-soft: #b8b2c7;
+  --paper: #141220;
+  --paper-deep: #1a1729;
+  --surface: #1f1c30;
+  --line: rgba(214, 200, 245, 0.14);
+  --brand: #b197fc;
+  --brand-deep: #d0bfff;
+  --brand-soft: rgba(177, 151, 252, 0.16);
   display: grid;
   min-height: 100vh;
   place-items: center;
   padding: 28px;
   position: relative;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 15% 18%, rgba(114, 59, 204, 0.24) 0%, transparent 42%),
-    radial-gradient(circle at 85% 48%, rgba(56, 98, 196, 0.18) 0%, transparent 46%),
-    radial-gradient(circle at 30% 82%, rgba(124, 62, 189, 0.2) 0%, transparent 48%),
-    linear-gradient(180deg, #070b14 0%, #111328 38%, #0d1629 74%, #09101f 100%) !important;
+  background: linear-gradient(180deg, #151222 0%, #191629 50%, #141220 100%) !important;
   color: var(--ink);
 }
 .login-card {
@@ -27,11 +23,10 @@
   width: min(100%, 440px);
   padding: 36px;
   border: 1px solid var(--line) !important;
-  border-radius: var(--radius-lg);
+  border-radius: 16px;
   background: var(--surface) !important;
-  backdrop-filter: blur(16px);
   color: var(--ink) !important;
-  box-shadow: 0 28px 75px rgba(3, 6, 15, .65), 0 0 48px rgba(108, 62, 179, .2);
+  box-shadow: 0 24px 60px rgba(8, 6, 16, 0.55);
 }
 .home-link {
   display: inline-flex;
@@ -106,28 +101,25 @@ button {
   margin-top: 25px;
   padding: 14px;
   border: 0;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, #7c4dff 0%, #6c3eb3 100%) !important;
+  border-radius: 8px;
+  background: #7c5ce0 !important;
   color: #ffffff !important;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(108, 62, 179, 0.4);
+  box-shadow: none;
 }
 button:hover {
-  background: linear-gradient(135deg, #8b5cf6 0%, #5b2ea6 100%) !important;
+  background: #6d4bd4 !important;
 }
-.accounts {
-  display: grid;
-  gap: 6px;
-  margin-top: 26px;
-  padding: 16px;
-  border-radius: var(--radius-sm);
-  border: 1px solid rgba(181, 138, 229, 0.2);
+.toggle-mode {
+  margin-top: 12px;
+  border: 1px solid rgba(181, 138, 229, 0.35);
   background: rgba(124, 77, 255, 0.14) !important;
   color: #e6dcf8 !important;
-  font-size: 0.76rem;
+  box-shadow: none;
 }
-.accounts strong {
-  font-size: 0.85rem;
-  color: #ffffff;
+.toggle-mode:hover {
+  border-color: rgba(185, 142, 255, 0.6);
+  background: rgba(124, 77, 255, 0.24) !important;
+  color: #ffffff !important;
 }

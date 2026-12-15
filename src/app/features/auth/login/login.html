@@ -40,10 +40,8 @@
         {{ carregando() ? 'Aguarde...' : modoCadastro() ? 'Criar conta' : 'Entrar' }}
       </button>
     </form>
-    <div class="accounts">
-      <button type="button" class="toggle-mode" (click)="alternarModo()">
-        {{ modoCadastro() ? 'Já tem conta? Entrar' : 'Não tem conta? Criar cadastro' }}
-      </button>
-    </div>
+    <button type="button" class="toggle-mode" (click)="alternarModo()">
+      {{ modoCadastro() ? 'Já tem conta? Entrar' : 'Não tem conta? Criar cadastro' }}
+    </button>
   </section>
 </main>

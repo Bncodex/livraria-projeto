@@ -67,6 +67,11 @@ export class Compras implements OnInit {
   fecharDetalhes() { this.livroSelecionado.set(null); }
   selecionarCategoria(categoria: string) { this.categoriaAtiva.set(categoria); }
 
+  irParaCarrinho(event?: Event): void {
+    event?.preventDefault();
+    document.getElementById('carrinho')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   private normalizar(valor: string) {
     return valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   }

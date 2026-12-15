@@ -10,15 +10,21 @@ import {
   Patch,
   Post,
   Query,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
   ApiOperation,
   ApiParam,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { join } from 'path';
 import { ParseObjectIdPipe } from '../../common/pipes/parse-object-id.pipe';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -28,11 +34,47 @@ import { CreateLivroDto } from './dto/create-livro.dto';
 import { QueryLivroDto } from './dto/query-livro.dto';
 import { UpdateLivroDto } from './dto/update-livro.dto';
 import { LivrosService } from './livros.service';
+import {
+  MAX_CAPA_SIZE_BYTES,
+  ResultadoUploadCapa,
+  UploadedImageFile,
+  salvarCapaSegura,
+} from './utils/capa-upload.util';
 
 @ApiTags('Livros')
 @Controller('livros')
 export class LivrosController {
   constructor(private readonly livrosService: LivrosService) {}
+
+  @Post('capa')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(PerfilUsuario.ADMIN)
+  @ApiBearerAuth('JWT-auth')
+  @UseInterceptors(
+    FileInterceptor('arquivo', {
+      limits: { fileSize: MAX_CAPA_SIZE_BYTES },
+    }),
+  )
+  @HttpCode(HttpStatus.CREATED)
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        arquivo: { type: 'string', format: 'binary' },
+      },
+      required: ['arquivo'],
+    },
+  })
+  @ApiOperation({ summary: 'Faz upload seguro de imagem de capa de livro (Admin)' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Capa enviada com sucesso.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Arquivo inválido ou maior que 2 MB.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Token JWT ausente ou inválido.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Acesso restrito a administradores.' })
+  uploadCapa(@UploadedFile() arquivo: UploadedImageFile): Promise<ResultadoUploadCapa> {
+    const uploadDir = join(process.cwd(), 'uploads', 'capas');
+    return salvarCapaSegura(arquivo, uploadDir);
+  }
 
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)

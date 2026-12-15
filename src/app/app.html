@@ -1,4 +1,6 @@
 <div class="ambient-glow" aria-hidden="true"></div>
 <router-outlet />
-<app-footer></app-footer>
+@if (!esconderFooter()) {
+  <app-footer></app-footer>
+}
 <app-favoritos-drawer></app-favoritos-drawer>

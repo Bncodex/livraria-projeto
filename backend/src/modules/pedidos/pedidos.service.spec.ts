@@ -23,6 +23,8 @@ describe('PedidosService', () => {
 
   const mockLivroModel = {
     find: jest.fn(),
+    findOneAndUpdate: jest.fn(),
+    updateOne: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -39,7 +41,7 @@ describe('PedidosService', () => {
     service = module.get<PedidosService>(PedidosService);
   });
 
-  it('deve calcular o total no servidor e criar o pedido', async () => {
+  it('deve calcular o total no servidor, dar baixa no estoque e criar o pedido', async () => {
     mockLivroModel.find.mockReturnValue({
       lean: jest.fn().mockReturnThis(),
       exec: jest.fn().mockResolvedValue([
@@ -50,6 +52,13 @@ describe('PedidosService', () => {
           estoque: 5,
         },
       ]),
+    });
+
+    mockLivroModel.findOneAndUpdate.mockReturnValue({
+      exec: jest.fn().mockResolvedValue({
+        _id: new Types.ObjectId(livroId),
+        estoque: 3,
+      }),
     });
 
     mockPedidoModel.create.mockImplementation((data) => Promise.resolve(data));
@@ -68,6 +77,96 @@ describe('PedidosService', () => {
 
     expect(pedido.total).toBe(79.8);
     expect(pedido.enderecoEntrega.uf).toBe('SP');
+    expect(mockLivroModel.findOneAndUpdate).toHaveBeenCalledWith(
+      {
+        _id: expect.any(Types.ObjectId),
+        ativo: true,
+        estoque: { $gte: 2 },
+      },
+      { $inc: { estoque: -2 } },
+      { new: true },
+    );
+  });
+
+  it('deve estornar o estoque já baixado se a criação do pedido falhar', async () => {
+    mockLivroModel.find.mockReturnValue({
+      lean: jest.fn().mockReturnThis(),
+      exec: jest.fn().mockResolvedValue([
+        {
+          _id: new Types.ObjectId(livroId),
+          titulo: 'O Pequeno Príncipe',
+          preco: 39.9,
+          estoque: 5,
+        },
+      ]),
+    });
+
+    mockLivroModel.findOneAndUpdate.mockReturnValue({
+      exec: jest.fn().mockResolvedValue({ _id: new Types.ObjectId(livroId), estoque: 3 }),
+    });
+    mockLivroModel.updateOne.mockReturnValue({
+      exec: jest.fn().mockResolvedValue({ modifiedCount: 1 }),
+    });
+    mockPedidoModel.create.mockRejectedValue(new Error('Falha no banco'));
+
+    await expect(
+      service.create(usuarioId, {
+        itens: [{ livroId, quantidade: 2 }],
+        enderecoEntrega: {
+          cep: '01001000',
+          endereco: 'Praça da Sé',
+          numero: '100',
+          bairro: 'Sé',
+          cidade: 'São Paulo',
+          uf: 'SP',
+        },
+      }),
+    ).rejects.toThrow('Falha no banco');
+
+    expect(mockLivroModel.updateOne).toHaveBeenCalledWith(
+      { _id: expect.any(Types.ObjectId) },
+      { $inc: { estoque: 2 } },
+    );
+  });
+
+  it('deve estornar o estoque quando o status do pedido mudar para cancelado', async () => {
+    const saveMock = jest.fn().mockResolvedValue({
+      _id: new Types.ObjectId(),
+      status: StatusPedido.CANCELADO,
+    });
+
+    mockPedidoModel.findById.mockReturnValue({
+      exec: jest.fn().mockResolvedValue({
+        _id: new Types.ObjectId(),
+        usuarioId: new Types.ObjectId(usuarioId),
+        status: StatusPedido.CONFIRMADO,
+        itens: [
+          {
+            livroId: new Types.ObjectId(livroId),
+            titulo: 'O Pequeno Príncipe',
+            precoUnitario: 39.9,
+            quantidade: 2,
+          },
+        ],
+        save: saveMock,
+      }),
+    });
+    mockLivroModel.updateOne.mockReturnValue({
+      exec: jest.fn().mockResolvedValue({ modifiedCount: 1 }),
+    });
+
+    await service.updateStatus(
+      new Types.ObjectId().toString(),
+      { status: StatusPedido.CANCELADO },
+      usuarioId,
+      PerfilUsuario.ADMIN,
+    );
+
+    expect(saveMock).toHaveBeenCalled();
+    expect(mockLivroModel.updateOne).toHaveBeenCalledWith(
+      { _id: expect.any(Types.ObjectId) },
+      { $inc: { estoque: 2 } },
+    );
   });
 
   it('deve lançar BadRequestException quando o estoque for insuficiente', async () => {

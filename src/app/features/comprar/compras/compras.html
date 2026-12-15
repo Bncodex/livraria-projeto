@@ -11,7 +11,7 @@
           <b class="fav-badge">{{ favoritos.quantidade() }}</b>
         }
       </button>
-      <a class="cart-link" href="#carrinho" [attr.aria-label]="carrinho.quantidade() + ' item(ns) no carrinho'">
+      <a class="cart-link" href="#carrinho" (click)="irParaCarrinho($event)" [attr.aria-label]="carrinho.quantidade() + ' item(ns) no carrinho'">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 7H6.4M10 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm8 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z" /></svg>
         <span>Carrinho</span>
         <b>{{ carrinho.quantidade() }}</b>

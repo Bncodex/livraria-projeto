@@ -91,11 +91,26 @@
           </div>
 
           <div class="preview-row">
-            <img
-              [src]="formulario.controls.imagem.value || '/images/1984.jpeg'"
-              alt="Pré-visualização da capa"
-              class="cover-preview"
-            />
+            <div class="cover-upload-box">
+              <img
+                [src]="formulario.controls.imagem.value || '/images/1984.jpeg'"
+                alt="Pré-visualização da capa"
+                class="cover-preview"
+              />
+              <label class="btn-upload">
+                {{ enviandoCapa() ? 'Enviando capa...' : 'Enviar foto da capa' }}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  class="file-input-hidden"
+                  [disabled]="enviandoCapa()"
+                  (change)="aoSelecionarFoto($event)"
+                />
+              </label>
+              @if (nomeArquivoCapa()) {
+                <span class="upload-filename" [title]="nomeArquivoCapa()">{{ nomeArquivoCapa() }}</span>
+              }
+            </div>
             <div class="preview-fields">
               <label>
                 Título *

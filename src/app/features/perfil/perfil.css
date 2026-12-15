@@ -1,18 +1,14 @@
 .profile-page {
-  --ink: #f3effb;
-  --ink-soft: #b6c2d9;
-  --surface: rgba(20, 27, 48, 0.84);
-  --line: rgba(181, 138, 229, 0.22);
-  --brand: #b98eff;
+  --ink: #f5f3fa;
+  --ink-soft: #b8b2c7;
+  --surface: #1f1c30;
+  --line: rgba(214, 200, 245, 0.14);
+  --brand: #b197fc;
   display: grid;
   min-height: 100vh;
   place-items: center;
   padding: 36px 20px;
-  background:
-    radial-gradient(circle at 15% 18%, rgba(114, 59, 204, 0.24) 0%, transparent 42%),
-    radial-gradient(circle at 85% 48%, rgba(56, 98, 196, 0.18) 0%, transparent 46%),
-    radial-gradient(circle at 30% 82%, rgba(124, 62, 189, 0.2) 0%, transparent 48%),
-    linear-gradient(180deg, #070b14 0%, #111328 38%, #0d1629 74%, #09101f 100%) !important;
+  background: linear-gradient(180deg, #151222 0%, #191629 50%, #141220 100%) !important;
   color: var(--ink);
 }
 
@@ -20,11 +16,10 @@
   width: min(100%, 520px);
   padding: 36px;
   border: 1px solid var(--line) !important;
-  border-radius: var(--radius-lg);
+  border-radius: 16px;
   background: var(--surface) !important;
-  backdrop-filter: blur(16px);
   color: var(--ink) !important;
-  box-shadow: 0 28px 75px rgba(3, 6, 15, 0.65), 0 0 48px rgba(108, 62, 179, 0.2);
+  box-shadow: 0 24px 60px rgba(8, 6, 16, 0.55);
 }
 
 .home-link {

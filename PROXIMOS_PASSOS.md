@@ -10,19 +10,15 @@
 - [x] Painel Administrativo (`/admin/livros`) com UI/UX renovada, KPIs, gestão do catálogo público de livros (com pré-visualização da capa) e gestão de pedidos de clientes (`GET /api/v1/pedidos/admin/todos` e `PATCH /api/v1/pedidos/:id/status` restrito a admin)
 - [x] Script seguro para criação de conta ADMIN (`backend/src/database/seed-admin.ts` / `npm run seed:admin`)
 - [x] Higiene do Git (`.gitignore` protegendo `.env` e `antigravity-skills/`) e tipagem estrita TypeScript
-- [x] Documentação atualizada em `RESUMO.md`
+- [x] Documentação atualizada em `RESUMO.md` e `README.md`
+- [x] Conta ADMIN criada no MongoDB Atlas
+- [x] Baixa automática de estoque no `PedidosService.create` (com atualização atômica, rollback e estorno ao cancelar)
+- [x] Upload seguro de imagem de capa (`POST /api/v1/livros/capa`) integrado ao Painel Admin
 
 ## Próximos passos
-- [ ] **Criar a conta ADMIN no MongoDB Atlas** (em uma rede com porta `27017` liberada):
-  ```bash
-  cd backend
-  npm run seed:admin -- Bern1822@outlook.com <SUA_SENHA> "Bernardo (Admin)"
-  ```
-- [ ] **Trocar a senha do ADMIN** em `/perfil` após o primeiro login.
-- [ ] **Baixa automática de estoque** no `PedidosService.create` ao confirmar um pedido.
-- [ ] **Upload de imagem de capa** (ex: Cloudinary/S3) no cadastro de livros do Painel Admin.
-- [ ] **Atualizar `README.md`** com a documentação completa do projeto e criar `backend/.env.example`.
-- [ ] **Deploy em produção** (configurar `environment.prod.ts`, CORS/cookies e hospedagem).
+- [ ] **Trocar a senha do ADMIN** em `/perfil` após o primeiro login (caso ainda não tenha feito).
+- [ ] **Criar `backend/.env.example`** com o modelo das variáveis de ambiente.
+- [ ] **Deploy em produção** (configurar `environment.prod.ts`, CORS/cookies, storage externo para capas se serverless e hospedagem).
 
 ## Uso em equipe (execução local)
 1. Fazer `git pull` do repositório.

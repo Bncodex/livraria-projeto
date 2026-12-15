@@ -131,6 +131,26 @@ export class LivrosService {
     );
   }
 
+  uploadCapa(arquivo: File): Observable<string> {
+    const formData = new FormData();
+    formData.append('arquivo', arquivo, arquivo.name);
+
+    return this.http
+      .post<ApiResponseEnvelope<{ filename: string; url: string }>>(
+        `${this.apiUrl}/capa`,
+        formData,
+      )
+      .pipe(map((res) => this.resolverUrlMidia(res.data.url)));
+  }
+
+  private resolverUrlMidia(caminho: string): string {
+    if (/^https?:\/\//i.test(caminho)) {
+      return caminho;
+    }
+    const origemApi = environment.apiUrl.replace(/\/api\/v\d+\/?$/i, '');
+    return `${origemApi}${caminho.startsWith('/') ? '' : '/'}${caminho}`;
+  }
+
   private mapLivroApi(item: LivroApi): Livro {
     return {
       ...item,
